@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Homework 8 – Correlation, Linear Regression, and Independence | Diana Buffo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/homework3.css">
+    <link rel="stylesheet" href="css/homework8.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR CENTRATA -->
+    <nav class="navbar">
+        <a href="index.html" class="brand-centered" title="Back to Home">
+            <span class="brand-title">Statistics</span>
+            <span class="brand-subtitle">Diana Buffo</span>
+        </a>
+    </nav>
+
+    <!-- HEADER -->
+    <header>
+        <div>
+            <div class="hw-tag">Homework 8</div>
+            <h1>Correlation, Linear Regression, and Statistical Independence</h1>
+            <p>From covariance and Pearson's correlation coefficient to solving the least-squares regression problem for
+                <i>a</i> and <i>b</i>, computing both regression lines on any bivariate dataset to verify that <i>r</i>
+                equals the geometric mean of the slopes, and proving why statistical independence implies uncorrelation.
+            </p>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- 3 STEP PREVIEW CARDS -->
+        <div class="steps">
+            <div class="card"><b>1. Correlation &amp; Regression</b><br>Covariance, Pearson's <i>r &isin; [&minus;1,
+                    1]</i>, and solving the least-squares optimization problem by calculus to obtain exact closed-form
+                formulas for intercept <i>a</i> and slope <i>b</i>.</div>
+            <div class="card"><b>2. Both Lines &amp; Geometric Mean</b><br>Computing <i>Y</i> on <i>X</i> and
+                <i>X</i> on <i>Y</i> for any dataset (presets, custom data, or interactive canvas clicks) and
+                verifying <i>r = sgn(b<sub>1</sub>)&radic;(b<sub>1</sub>b<sub>2</sub>)</i>.</div>
+            <div class="card"><b>3. Independence &rArr; Uncorrelation</b><br>Formal discrete and continuous proof that
+                independence yields zero covariance, plus counterexamples (parabola, circle) showing why the converse
+                is false.</div>
+        </div>
+
+        <!-- OVERVIEW -->
+        <div class="card">
+            <h3 style="margin-top:0;">What are we doing and what is the objective?</h3>
+            <p>
+                <b>The assignment.</b> We must: (1) explore the concept of linear correlation and its relationship with
+                simple linear regression; (2) solve the least-squares optimization problem analytically to find the
+                intercept <i>a</i> and slope <i>b</i>; (3) given any bivariate dataset <i>(X, Y)</i>, compute both
+                regression lines (<i>Y</i> on <i>X</i> and <i>X</i> on <i>Y</i>) and verify that Pearson's <i>r</i>
+                equals the geometric mean of the two regression slopes (with the common sign); and (4) prove formally
+                that statistical independence implies uncorrelation.
+            </p>
+            <p style="margin-bottom:0;">
+                <b>The objective:</b> to understand that correlation and linear regression measure <i>linear</i>
+                association from two complementary viewpoints (symmetric vs. asymmetric prediction), why minimizing
+                vertical vs. horizontal squared errors produces two distinct lines whose angle encodes |<i>r</i>|, and
+                why zero correlation guarantees independence only in special cases such as the bivariate normal.
+            </p>
+        </div>
+
+        <!-- STUDY GUIDE: START HERE -->
+        <details class="study" open>
+            <summary>Study guide: start here (the vocabulary, from zero)</summary>
+            <div class="study-body">
+                <h4>Correlation and spread</h4>
+                <ul>
+                    <li><b>Bivariate dataset (X, Y):</b> <i>n</i> paired measurements (x<sub>1</sub>, y<sub>1</sub>),
+                        &hellip;, (x<sub>n</sub>, y<sub>n</sub>) taken on the same units.</li>
+                    <li><b>Sums of squares and cross-products:</b> S<sub>xx</sub> = &sum;(x<sub>i</sub> &minus;
+                        x&#772;)&sup2;, S<sub>yy</sub> = &sum;(y<sub>i</sub> &minus; y&#772;)&sup2;, S<sub>xy</sub> =
+                        &sum;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;). Dividing by <i>n</i> or
+                        <i>n &minus; 1</i> gives variances and covariance.</li>
+                    <li><b>Covariance Cov(X, Y):</b> the average product of deviations from the means. Positive when
+                        large <i>X</i> tends to pair with large <i>Y</i>; negative when large <i>X</i> pairs with small
+                        <i>Y</i>; depends on measurement units.</li>
+                    <li><b>Pearson correlation r:</b> standardized covariance divided by both standard deviations: <i>r
+                            &isin; [&minus;1, 1]</i>, unit-free, measures <i>only linear</i> association.</li>
+                </ul>
+                <h4>Regression lines</h4>
+                <ul>
+                    <li><b>Regression of Y on X:</b> line y&#770; = a<sub>1</sub> + b<sub>1</sub>x minimizing the sum of
+                        squared <i>vertical</i> errors &sum;(y<sub>i</sub> &minus; y&#770;<sub>i</sub>)&sup2;.</li>
+                    <li><b>Regression of X on Y:</b> line x&#770; = a<sub>2</sub> + b<sub>2</sub>y minimizing the sum of
+                        squared <i>horizontal</i> errors &sum;(x<sub>i</sub> &minus; x&#770;<sub>i</sub>)&sup2;.</li>
+                    <li><b>Coefficient of determination R&sup2;:</b> fraction of total variance in <i>Y</i> explained by
+                        the linear fit on <i>X</i>; in simple linear regression, <i>R&sup2; = r&sup2;</i>.</li>
+                    <li><b>Geometric mean of slopes:</b> &radic;(b<sub>1</sub> &middot; b<sub>2</sub>) = |r|; restoring
+                        the common sign of the slopes gives <i>r = sgn(b<sub>1</sub>)&radic;(b<sub>1</sub>b<sub>2</sub>)</i>.</li>
+                </ul>
+                <h4>Independence vs. uncorrelation</h4>
+                <ul>
+                    <li><b>Uncorrelated:</b> Cov(X, Y) = 0 (equivalently &rho; = 0 or E[XY] = E[X]E[Y]). No
+                        <i>linear</i> tendency between <i>X</i> and <i>Y</i>.</li>
+                    <li><b>Independent:</b> P(X &isin; A, Y &isin; B) = P(X &isin; A)P(Y &isin; B), so knowing <i>X</i>
+                        gives zero information about <i>Y</i> — linearly <i>or</i> non-linearly. Independence always
+                        implies uncorrelation (when moments exist), while uncorrelation does <b>not</b> imply
+                        independence.</li>
+                </ul>
+                <div class="try"><b>How to study this page.</b> Read Sections 1&ndash;3 for the exact derivations of
+                    <i>r</i>, (a, b), and the geometric mean formula. Then in Section 4 click directly on the scatter
+                    plot or switch between datasets (e.g., positive trend, independent noise, and <i>Y = X&sup2;</i>)
+                    to watch the angle between the two regression lines open up to 90&deg; as <i>r &rarr; 0</i>. Finally,
+                    test the independence counterexamples in Section 5.</div>
+            </div>
+        </details>
+
+        <!-- ===================== SECTION 1: CORRELATION ===================== -->
+        <h2><span class="n">1</span> The concept of correlation and its link to regression</h2>
+        <div class="card">
+            <h3 style="margin-top:0;">From covariance to Pearson's correlation coefficient</h3>
+            <p>Suppose we observe <i>n</i> pairs (x<sub>1</sub>, y<sub>1</sub>), &hellip;, (x<sub>n</sub>,
+                y<sub>n</sub>) with sample means x&#772; and y&#772;. To quantify whether <i>X</i> and <i>Y</i> move
+                together linearly, we examine how deviations (x<sub>i</sub> &minus; x&#772;) and (y<sub>i</sub> &minus;
+                y&#772;) co-vary around the centroid (x&#772;, y&#772;).</p>
+
+            <div class="dstep"><span class="t">1. Sample and theoretical covariance</span>
+                <span class="formula">s<sub>xy</sub> = &frac1n<sub>&minus;1</sub> &sum;<sub>i=1</sub><sup>n</sup>
+                    (x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) = S<sub>xy</sub> / (n &minus; 1)
+                    &nbsp;&nbsp;|&nbsp;&nbsp; Cov(X, Y) = E[(X &minus; &mu;<sub>X</sub>)(Y &minus;
+                    &mu;<sub>Y</sub>)] = E[XY] &minus; E[X]E[Y]</span>
+                <p style="margin-bottom:0;">Points in quadrants I and III relative to (x&#772;, y&#772;) contribute
+                    positively; points in quadrants II and IV contribute negatively. However, s<sub>xy</sub> carries
+                    the product of units (e.g. meters &times; kilograms), so multiplying <i>X</i> by 100 multiplies
+                    s<sub>xy</sub> by 100 without changing the underlying relationship.</p>
+            </div>
+
+            <div class="dstep"><span class="t">2. Pearson's correlation coefficient r</span>
+                <p>Dividing covariance by both sample standard deviations s<sub>X</sub> = &radic;(S<sub>xx</sub>/(n
+                    &minus; 1)) and s<sub>Y</sub> = &radic;(S<sub>yy</sub>/(n &minus; 1)) produces a dimensionless
+                    index:</p>
+                <span class="formula">r = s<sub>xy</sub> / (s<sub>X</sub> s<sub>Y</sub>) = S<sub>xy</sub> /
+                    &radic;(S<sub>xx</sub> S<sub>yy</sub>) = &frac1n<sub>&minus;1</sub> &sum;<sub>i=1</sub><sup>n</sup>
+                    z<sub>X,i</sub> z<sub>Y,i</sub> &nbsp;&nbsp;where&nbsp;&nbsp; z<sub>X,i</sub> = (x<sub>i</sub>
+                    &minus; x&#772;)/s<sub>X</sub>, &nbsp; z<sub>Y,i</sub> = (y<sub>i</sub> &minus;
+                    y&#772;)/s<sub>Y</sub></span>
+                <p style="margin-bottom:0;">In standardized coordinates (z<sub>X</sub>, z<sub>Y</sub>), correlation is
+                    simply the average dot-product (cosine similarity) of the centered vectors of <i>X</i> and
+                    <i>Y</i>.</p>
+            </div>
+
+            <div class="dstep"><span class="t">3. Proof that &minus;1 &le; r &le; 1 (Cauchy&ndash;Schwarz)</span>
+                <p>Consider the non-negative variance of the linear combination Z<sub>X</sub> &plusmn; Z<sub>Y</sub>
+                    (or vector sum ||u &plusmn; v||&sup2; &ge; 0 for standardized scores with ||z<sub>X</sub>||&sup2; =
+                    ||z<sub>Y</sub>||&sup2; = n &minus; 1):</p>
+                <span class="formula">0 &le; &sum;<sub>i=1</sub><sup>n</sup> (z<sub>X,i</sub> &plusmn;
+                    z<sub>Y,i</sub>)&sup2; = &sum; z<sub>X,i</sub>&sup2; + &sum; z<sub>Y,i</sub>&sup2; &plusmn; 2&sum;
+                    z<sub>X,i</sub>z<sub>Y,i</sub> = 2(n &minus; 1)(1 &plusmn; r) &nbsp;&rArr;&nbsp; &minus;1 &le; r
+                    &le; 1</span>
+                <p style="margin-bottom:0;">Equality |r| = 1 holds if and only if z<sub>Y,i</sub> = &plusmn;
+                    z<sub>X,i</sub> for every <i>i</i>, meaning all points lie <b>exactly</b> on a non-horizontal,
+                    non-vertical straight line.</p>
+            </div>
+
+            <h3>Relationship with linear regression</h3>
+            <p style="margin-bottom:0;">While <b>correlation</b> is symmetric between <i>X</i> and <i>Y</i> and
+                summarizes how tightly points cluster around a straight line, <b>linear regression</b> is asymmetric:
+                it designates one variable as predictor and one as response, producing a quantitative rule y&#770; = a +
+                bx to predict <i>Y</i> from <i>X</i>. As we derive next, the regression slope in standardized units
+                <i>is</i> literally <i>r</i> (z&#770;<sub>Y</sub> = r &middot; z<sub>X</sub>), and the fraction of
+                variance explained is R&sup2; = r&sup2;.</p>
+        </div>
+
+        <!-- ===================== SECTION 2: SOLVING REGRESSION FOR a AND b ===================== -->
+        <h2><span class="n">2</span> Solving the regression problem to find <i>a</i> and <i>b</i></h2>
+        <div class="card">
+            <p style="margin-top:0;">We seek the straight line y&#770; = a + bx that best approximates the observations
+                (x<sub>i</sub>, y<sub>i</sub>) in the <b>Ordinary Least Squares (OLS)</b> sense — minimizing the sum of
+                squared vertical residuals:</p>
+            <span class="formula">S(a, b) = &sum;<sub>i=1</sub><sup>n</sup> e<sub>i</sub>&sup2; =
+                &sum;<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>)&sup2;</span>
+
+            <div class="dstep"><span class="t">Step 1: Differentiate with respect to the intercept <i>a</i></span>
+                <span class="formula">&part;S / &part;a = &minus;2 &sum;<sub>i=1</sub><sup>n</sup> (y<sub>i</sub>
+                    &minus; a &minus; b x<sub>i</sub>) = 0 &nbsp;&rArr;&nbsp; &sum; y<sub>i</sub> &minus; na &minus; b
+                    &sum; x<sub>i</sub> = 0 &nbsp;&rArr;&nbsp; a = y&#772; &minus; b x&#772;</span>
+                <p style="margin-bottom:0;"><b>Geometric consequence:</b> the optimal regression line <i>always</i>
+                    passes through the centroid (x&#772;, y&#772;), and the sum of vertical residuals is identically zero:
+                    &sum; e<sub>i</sub> = 0.</p>
+            </div>
+
+            <div class="dstep"><span class="t">Step 2: Substitute <i>a</i> and solve for the slope <i>b</i></span>
+                <p>Differentiating with respect to <i>b</i> gives the second normal equation &sum; x<sub>i</sub>(y<sub>i</sub>
+                    &minus; a &minus; b x<sub>i</sub>) = 0. Even cleaner, substitute a = y&#772; &minus; b x&#772;
+                    directly into S(a, b):</p>
+                <span class="formula">S(y&#772; &minus; b x&#772;, b) = &sum;<sub>i=1</sub><sup>n</sup>
+                    [(y<sub>i</sub> &minus; y&#772;) &minus; b(x<sub>i</sub> &minus; x&#772;)]&sup2; = S<sub>yy</sub>
+                    &minus; 2b S<sub>xy</sub> + b&sup2; S<sub>xx</sub></span>
+                <p>This is a convex upward-opening parabola in <i>b</i> (provided S<sub>xx</sub> &gt; 0). Setting its
+                    derivative to zero yields the unique global minimum:</p>
+                <span class="formula">dS / db = &minus;2 S<sub>xy</sub> + 2b S<sub>xx</sub> = 0 &nbsp;&rArr;&nbsp; b =
+                    S<sub>xy</sub> / S<sub>xx</sub> = r &middot; (s<sub>Y</sub> / s<sub>X</sub>)</span>
+                <p style="margin-bottom:0;">Second-order check: the second derivative with respect to <i>b</i> is
+                    2S<sub>xx</sub> &gt; 0 (and Hessian determinant 4nS<sub>xx</sub> &gt; 0), confirming a strict global
+                    minimum.</p>
+            </div>
+
+            <div class="dstep"><span class="t">Step 3: Variance decomposition and R&sup2; = r&sup2;</span>
+                <p>Plug b = S<sub>xy</sub>/S<sub>xx</sub> back into the minimum error SSE = S(a, b):</p>
+                <span class="formula">SSE = S<sub>yy</sub> &minus; S<sub>xy</sub>&sup2; / S<sub>xx</sub> = S<sub>yy</sub>(1
+                    &minus; r&sup2;) &nbsp;&nbsp;&rArr;&nbsp;&nbsp; R&sup2; = 1 &minus; SSE / SST = (SST &minus; SSE) /
+                    SST = r&sup2;</span>
+                <p style="margin-bottom:0;">Thus <i>r&sup2;</i> is literally the proportion of total variation
+                    S<sub>yy</sub> in <i>Y</i> accounted for by the linear regression on <i>X</i>.</p>
+            </div>
+        </div>
+
+        <!-- ===================== SECTION 3: BOTH LINES & GEOMETRIC MEAN ===================== -->
+        <h2><span class="n">3</span> Both regression lines and the geometric mean identity</h2>
+        <div class="card">
+            <p style="margin-top:0;">Because least squares minimizes distances parallel to the predicted axis, swapping
+                the roles of <i>X</i> and <i>Y</i> leads to a <b>different</b> optimization problem — minimizing
+                horizontal residuals &sum;(x<sub>i</sub> &minus; x&#770;<sub>i</sub>)&sup2; instead of vertical ones —
+                and therefore a second regression line:</p>
+
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Line</th>
+                            <th>Objective minimized</th>
+                            <th>Slope</th>
+                            <th>Intercept</th>
+                            <th>In standardized units</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>1. <i>Y</i> on <i>X</i></b><br><span class="mut">y&#770; = a<sub>1</sub> +
+                                    b<sub>1</sub>x</span></td>
+                            <td>Vertical SSE<br>&sum;(y<sub>i</sub> &minus; a<sub>1</sub> &minus;
+                                b<sub>1</sub>x<sub>i</sub>)&sup2;</td>
+                            <td class="num">b<sub>1</sub> = S<sub>xy</sub> / S<sub>xx</sub> = r(s<sub>Y</sub>/s<sub>X</sub>)</td>
+                            <td class="num">a<sub>1</sub> = y&#772; &minus; b<sub>1</sub>x&#772;</td>
+                            <td class="num">z&#770;<sub>Y</sub> = r &middot; z<sub>X</sub></td>
+                        </tr>
+                        <tr>
+                            <td><b>2. <i>X</i> on <i>Y</i></b><br><span class="mut">x&#770; = a<sub>2</sub> +
+                                    b<sub>2</sub>y</span></td>
+                            <td>Horizontal SSE<br>&sum;(x<sub>i</sub> &minus; a<sub>2</sub> &minus;
+                                b<sub>2</sub>y<sub>i</sub>)&sup2;</td>
+                            <td class="num">b<sub>2</sub> = S<sub>xy</sub> / S<sub>yy</sub> = r(s<sub>X</sub>/s<sub>Y</sub>)</td>
+                            <td class="num">a<sub>2</sub> = x&#772; &minus; b<sub>2</sub>y&#772;</td>
+                            <td class="num">z&#770;<sub>X</sub> = r &middot; z<sub>Y</sub></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dstep"><span class="t">Proof that r is the geometric mean of b<sub>1</sub> and b<sub>2</sub></span>
+                <p>Multiply the two regression slopes b<sub>1</sub> and b<sub>2</sub>:</p>
+                <span class="formula">b<sub>1</sub> &middot; b<sub>2</sub> = (S<sub>xy</sub> / S<sub>xx</sub>) &middot;
+                    (S<sub>xy</sub> / S<sub>yy</sub>) = S<sub>xy</sub>&sup2; / (S<sub>xx</sub> S<sub>yy</sub>) =
+                    r&sup2;</span>
+                <p>Because S<sub>xx</sub> &gt; 0 and S<sub>yy</sub> &gt; 0, both slopes b<sub>1</sub> and b<sub>2</sub>
+                    share the exact same sign as S<sub>xy</sub> (and as <i>r</i>). Taking the square root gives:</p>
+                <span class="formula">|r| = &radic;(b<sub>1</sub> &middot; b<sub>2</sub>)
+                    &nbsp;&nbsp;&hArr;&nbsp;&nbsp; r = sgn(b<sub>1</sub>) &middot; &radic;(b<sub>1</sub> &middot;
+                    b<sub>2</sub>)</span>
+                <p style="margin-bottom:0;">Notice also a sanity check: since |r| &le; 1, the product b<sub>1</sub>b<sub>2</sub>
+                    = r&sup2; can never exceed 1. Moreover, plotted in the (x, y) plane, line 2 has slope
+                    1/b<sub>2</sub> = s<sub>Y</sub>/(r &middot; s<sub>X</sub>) = b<sub>1</sub>/r&sup2;, so:
+                    <b>(i)</b> when |r| = 1, 1/b<sub>2</sub> = b<sub>1</sub> and the two lines coincide;
+                    <b>(ii)</b> when r = 0, line 1 is horizontal (y = y&#772;) and line 2 is vertical (x = x&#772;),
+                    intersecting orthogonally at (x&#772;, y&#772;);
+                    <b>(iii)</b> whenever 0 &lt; |r| &lt; 1, predictions shrink toward the mean (<b>regression toward
+                        the mean</b>).</p>
+            </div>
+        </div>
+
+        <!-- ===================== SECTION 4: INTERACTIVE REGRESSION LAB ===================== -->
+        <h2><span class="n">4</span> Compute both lines and verify the identity on any dataset</h2>
+        <div class="card">
+            <div class="row">
+                <label>Dataset:
+                    <select id="dataSel">
+                        <option value="study" selected>Study hours vs. Exam score (positive linear, n = 16)</option>
+                        <option value="galton">Galton-style heights: Parent vs. Child in cm (regression to mean, n = 24)</option>
+                        <option value="latency">Payload size vs. Response latency (negative/cost trade-off, n = 15)</option>
+                        <option value="anscombe1">Anscombe's Quartet I (clean linear, n = 11)</option>
+                        <option value="anscombe2">Anscombe's Quartet II (curved, non-linear, n = 11)</option>
+                        <option value="parabola">Symmetric parabola Y = X&sup2; (dependent, exact r = 0, n = 13)</option>
+                        <option value="indep">Independent random sample (r &approx; 0, nearly orthogonal lines, n = 30)</option>
+                        <option value="custom">Your own data (paste X, Y pairs or click canvas)</option>
+                    </select>
+                </label>
+                <button class="sec" id="btnReset">Reset preset</button>
+                <button class="sec" id="btnUndo">Undo last point</button>
+                <button class="sec" id="btnClear">Clear points</button>
+            </div>
+
+            <div class="row" style="margin-top:6px;">
+                <label class="pill-check"><input type="checkbox" id="chkVert" checked> Vertical residuals (Y on X)</label>
+                <label class="pill-check"><input type="checkbox" id="chkHoriz"> Horizontal residuals (X on Y)</label>
+                <label class="pill-check"><input type="checkbox" id="chkMean" checked> Centroid (x&#772;, y&#772;)</label>
+                <span class="mut">Tip: click anywhere inside the scatter plot to add a new point (x, y)!</span>
+            </div>
+
+            <div id="customBox" style="display:none; margin-top:10px;">
+                <p class="mut" style="margin:4px 0;">Paste numeric pairs <code>x, y</code> (one per line, separated by
+                    comma, semicolon, tab or space). You can also edit directly after clicking on the plot.</p>
+                <textarea id="customText" rows="6" style="font-family:var(--font-mono); font-size:0.84rem;"></textarea>
+                <div class="row">
+                    <label><input id="hasHeader" type="checkbox"> first line is a header (X, Y names)</label>
+                    <button id="btnApply">Compute both lines</button>
+                </div>
+            </div>
+
+            <div class="canvas-grid-2">
+                <div>
+                    <h3 style="margin:0 0 6px; font-size:0.96rem; text-align:center;">Scatter plot &amp; both
+                        regression lines</h3>
+                    <canvas id="canvasScatter" style="height:320px;"></canvas>
+                </div>
+                <div>
+                    <h3 style="margin:0 0 6px; font-size:0.96rem; text-align:center;">Least-squares loss SSE(b) &amp;
+                        R&sup2; = r&sup2;</h3>
+                    <canvas id="canvasLoss" style="height:320px;"></canvas>
+                </div>
+            </div>
+
+            <div id="regResults"></div>
+        </div>
+
+        <!-- ===================== SECTION 5: INDEPENDENCE IMPLIES UNCORRELATION ===================== -->
+        <h2><span class="n">5</span> Proof that independence implies uncorrelation</h2>
+        <div class="card">
+            <h3 style="margin-top:0;">Formal theorem and proof</h3>
+            <p><b>Theorem.</b> Let <i>X</i> and <i>Y</i> be two random variables with finite expectations
+                E[|X|] &lt; &infin; and E[|Y|] &lt; &infin; (and finite non-zero variances for the correlation
+                coefficient). If <i>X</i> and <i>Y</i> are <b>statistically independent</b>, then they are
+                <b>uncorrelated</b>: Cov(X, Y) = 0 and &rho;(X, Y) = 0.</p>
+
+            <div class="dstep"><span class="t">Proof (Discrete case)</span>
+                <p>By independence, the joint probability mass function factors: p<sub>X,Y</sub>(x, y) = P(X = x, Y = y) =
+                    P(X = x)P(Y = y) = p<sub>X</sub>(x) p<sub>Y</sub>(y) for all x, y. Therefore:</p>
+                <span class="formula">E[XY] = &sum;<sub>x</sub> &sum;<sub>y</sub> x y &middot; p<sub>X,Y</sub>(x, y) =
+                    &sum;<sub>x</sub> &sum;<sub>y</sub> x y &middot; p<sub>X</sub>(x) p<sub>Y</sub>(y) = (&sum;<sub>x</sub>
+                    x p<sub>X</sub>(x)) (&sum;<sub>y</sub> y p<sub>Y</sub>(y)) = E[X] &middot; E[Y]</span>
+                <p style="margin-bottom:0;">Substituting into Cov(X, Y) = E[XY] &minus; E[X]E[Y] yields <b>Cov(X, Y) =
+                        E[X]E[Y] &minus; E[X]E[Y] = 0</b>, hence &rho; = Cov(X, Y)/(&sigma;<sub>X</sub>&sigma;<sub>Y</sub>)
+                    = 0.</p>
+            </div>
+
+            <div class="dstep"><span class="t">Proof (Continuous case)</span>
+                <p>By independence, the joint density factors: f<sub>X,Y</sub>(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y).
+                    By Fubini&ndash;Tonelli (since E[|X|], E[|Y|] &lt; &infin; guarantees integrability of |xy|f<sub>X</sub>(x)f<sub>Y</sub>(y)):</p>
+                <span class="formula">E[XY] = &int;<sub>&minus;&infin;</sub><sup>&infin;</sup>
+                    &int;<sub>&minus;&infin;</sub><sup>&infin;</sup> x y f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy =
+                    (&int;<sub>&minus;&infin;</sub><sup>&infin;</sup> x f<sub>X</sub>(x) dx)
+                    (&int;<sub>&minus;&infin;</sub><sup>&infin;</sup> y f<sub>Y</sub>(y) dy) = E[X]E[Y]</span>
+                <p style="margin-bottom:0;">Again Cov(X, Y) = E[XY] &minus; E[X]E[Y] = 0, so <b>&rho;(X, Y) = 0</b>.
+                    (In general measure-theoretic probability, independence of &sigma;-algebras implies E[g(X)h(Y)] =
+                    E[g(X)]E[h(Y)] for all integrable functions <i>g, h</i>; setting g(x) = x and h(y) = y proves the
+                    claim immediately.)</p>
+            </div>
+
+            <div class="pitfall"><b>Crucial warning — the converse is FALSE!</b> Uncorrelation (&rho; = 0) does
+                <b>not</b> imply independence. Correlation only measures <i>linear</i> dependence:
+                <ul style="margin:6px 0 0;">
+                    <li><b>Counterexample 1 (Parabola):</b> Let X ~ Uniform[&minus;2, 2] and Y = X&sup2;. Since X is
+                        symmetric around 0, E[X] = 0 and E[XY] = E[X&sup3;] = 0, so <b>Cov(X, Y) = 0</b> and &rho; = 0.
+                        Yet Y is <i>completely determined</i> by X!</li>
+                    <li><b>Counterexample 2 (Unit circle):</b> Let &Theta; ~ Uniform(0, 2&pi;), X = cos &Theta;, Y = sin
+                        &Theta;. Then E[X] = E[Y] = 0 and E[XY] = &frac12;E[sin(2&Theta;)] = 0 &rArr; <b>&rho; = 0</b>,
+                        yet X&sup2; + Y&sup2; = 1 (complete functional constraint).</li>
+                    <li><b>Notable exception (Bivariate Normal):</b> If (X, Y) is <i>jointly</i> normal, then &rho; = 0
+                        if and only if X and Y are independent, because the cross-term in the Gaussian exponent
+                        vanishes iff &rho; = 0.</li>
+                </ul>
+            </div>
+
+            <h3>Monte Carlo verification: Independent vs. Dependent-Uncorrelated</h3>
+            <div class="row">
+                <label>Generating process:
+                    <select id="simDist">
+                        <option value="indep" selected>Independent: X ~ N(0,1), Y ~ N(0,1)</option>
+                        <option value="parabola">Dependent &amp; Uncorrelated: X ~ U(&minus;2, 2), Y = X&sup2;</option>
+                        <option value="circle">Dependent &amp; Uncorrelated: X = cos(&Theta;), Y = sin(&Theta;)</option>
+                        <option value="bvn">Dependent &amp; Correlated: Bivariate Normal (&rho; = 0.70)</option>
+                    </select>
+                </label>
+                <label>Sample size n: <b id="simNDisp">80</b>
+                    <input id="simNSlider" type="range" min="20" max="400" step="20" value="80" style="width:160px;">
+                </label>
+                <button class="sec" id="btnSim">Run 1,000 samples</button>
+            </div>
+
+            <div class="canvas-grid-2">
+                <div>
+                    <h3 style="margin:0 0 6px; font-size:0.95rem; text-align:center;">One sample of size <i>n</i></h3>
+                    <canvas id="canvasSimScatter" style="height:250px;"></canvas>
+                </div>
+                <div>
+                    <h3 style="margin:0 0 6px; font-size:0.95rem; text-align:center;">Sampling distribution of <i>r</i>
+                        (1,000 runs)</h3>
+                    <canvas id="canvasSimHist" style="height:250px;"></canvas>
+                </div>
+            </div>
+            <div class="live-readout" id="simReadout">Running simulation...</div>
+        </div>
+
+        <!-- ===================== SECTION 6: CONCLUSIONS ===================== -->
+        <h2><span class="n">6</span> Conclusions</h2>
+        <div class="card">
+            <div class="live-conclusion" id="liveConc">Computing summary for current dataset...</div>
+            <ul>
+                <li><b>Correlation vs. regression:</b> Pearson's <i>r</i> is a symmetric, scale-invariant measure of
+                    linear alignment in [&minus;1, 1]; regression solves an asymmetric prediction problem, where the
+                    slope b<sub>1</sub> = r(s<sub>Y</sub>/s<sub>X</sub>) absorbs the relative scale of the two variables
+                    and R&sup2; = r&sup2; measures variance explained.</li>
+                <li><b>Two regression lines &amp; geometric mean:</b> Minimizing vertical vs. horizontal residuals produces
+                    two distinct slopes b<sub>1</sub> = S<sub>xy</sub>/S<sub>xx</sub> and b<sub>2</sub> =
+                    S<sub>xy</sub>/S<sub>yy</sub>, which satisfy b<sub>1</sub>b<sub>2</sub> = r&sup2; and therefore r =
+                    sgn(b<sub>1</sub>)&radic;(b<sub>1</sub>b<sub>2</sub>).</li>
+                <li><b>Independence and uncorrelation:</b> Independence forces the joint expectation E[XY] to factor as
+                    E[X]E[Y], guaranteeing zero covariance and <i>r</i> = 0. The converse fails whenever dependence is
+                    non-linear (such as Y = X&sup2; or X&sup2; + Y&sup2; = 1).</li>
+            </ul>
+        </div>
+
+        <!-- SUMMARY -->
+        <h2>Summary</h2>
+        <div class="card">
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Formula / Core idea</th>
+                            <th>Where to see it</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Covariance</b></td>
+                            <td>Cov(X, Y) = E[(X &minus; &mu;<sub>X</sub>)(Y &minus; &mu;<sub>Y</sub>)] = E[XY] &minus;
+                                E[X]E[Y]; measures linear co-variation (unit-dependent).</td>
+                            <td>Section 1</td>
+                        </tr>
+                        <tr>
+                            <td><b>Pearson correlation r</b></td>
+                            <td>r = S<sub>xy</sub>/&radic;(S<sub>xx</sub>S<sub>yy</sub>) &isin; [&minus;1, 1];
+                                unit-free standardized covariance (via Cauchy&ndash;Schwarz).</td>
+                            <td>Section 1</td>
+                        </tr>
+                        <tr>
+                            <td><b>OLS solution (a, b)</b></td>
+                            <td>b = S<sub>xy</sub>/S<sub>xx</sub> = r(s<sub>Y</sub>/s<sub>X</sub>), a = y&#772; &minus;
+                                b x&#772;; minimizes vertical SSE and passes through (x&#772;, y&#772;).</td>
+                            <td>Section 2</td>
+                        </tr>
+                        <tr>
+                            <td><b>Variance explained</b></td>
+                            <td>SST = SSR + SSE, with R&sup2; = 1 &minus; SSE/SST = r&sup2; in simple linear regression.</td>
+                            <td>Sections 2, 4</td>
+                        </tr>
+                        <tr>
+                            <td><b>Both regression lines</b></td>
+                            <td>Y on X minimizes vertical squared errors (b<sub>1</sub> = S<sub>xy</sub>/S<sub>xx</sub>);
+                                X on Y minimizes horizontal squared errors (b<sub>2</sub> = S<sub>xy</sub>/S<sub>yy</sub>).</td>
+                            <td>Sections 3, 4</td>
+                        </tr>
+                        <tr>
+                            <td><b>Geometric mean identity</b></td>
+                            <td>b<sub>1</sub>b<sub>2</sub> = r&sup2; &rArr; r = sgn(b<sub>1</sub>)&radic;(b<sub>1</sub>b<sub>2</sub>);
+                                lines coincide when |r| = 1 and are perpendicular when r = 0.</td>
+                            <td>Sections 3, 4</td>
+                        </tr>
+                        <tr>
+                            <td><b>Independence &rArr; r = 0</b></td>
+                            <td>Factorization of p<sub>X,Y</sub> or f<sub>X,Y</sub> makes E[XY] = E[X]E[Y] &rArr;
+                                Cov(X,Y) = 0; converse fails for non-linear links (e.g. Y = X&sup2;).</td>
+                            <td>Section 5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER: GOOGLE-STYLE PAGINATION -->
+    <footer class="google-nav-wrap">
+        <div class="google-nav-title">Which homework would you like to explore?</div>
+        <div class="google-pagination">
+            <a href="homework7.html" class="google-page-arrow" title="Previous: Homework 7">&larr; Previous</a>
+            <div class="google-page-numbers">
+                <a href="homework1-pt1.html" class="google-page-link"
+                    title="Homework 1 pt.1: From Private Key to Public Key">1.1</a>
+                <a href="homework1-pt2.html" class="google-page-link"
+                    title="Homework 1 pt.2: From Wallet Seed to Ethereum Address">1.2</a>
+                <a href="homework2.html" class="google-page-link"
+                    title="Homework 2: Toy ECC, Caesar Cipher and Cryptanalysis">2</a>
+                <a href="homework3.html" class="google-page-link"
+                    title="Homework 3: Stochastic Penetration Processes, LLN and CLT">3</a>
+                <a href="homework4.html" class="google-page-link"
+                    title="Homework 4: Welford's Recurrences and Sampling Mean and Variance">4</a>
+                <a href="homework5.html" class="google-page-link"
+                    title="Homework 5: Riemann vs Lebesgue Integration and the Normal CDF">5</a>
+                <a href="homework6.html" class="google-page-link"
+                    title="Homework 6: Statistical Independence and the Chi-square Test">6</a>
+                <a href="homework7.html" class="google-page-link"
+                    title="Homework 7: Modes of Convergence and Bayesian Inference">7</a>
+                <a href="homework8.html" class="google-page-link active"
+                    title="Homework 8: Correlation, Linear Regression, and Independence">8</a>
+            </div>
+        </div>
+        <div class="google-home-link">
+            <a href="index.html">&larr; Return to Portfolio Overview</a>
+        </div>
+    </footer>
+
+    <script>
+        /* ================= helpers ================= */
+        const $ = id => document.getElementById(id);
+        const getCssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+        function setupCanvas(id) {
+            const canvas = $(id);
+            if (!canvas) return null;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width || canvas.clientWidth || 300;
+            const h = rect.height || canvas.clientHeight || 240;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.font = '12px ' + getCssVar('--font-family');
+            return { ctx, w, h };
+        }
+
+        function fmtNum(v, d = 4) {
+            if (!isFinite(v)) return 'n/a';
+            if (Math.abs(v) < 1e-12) return (0).toFixed(d);
+            return v.toFixed(d);
+        }
+
+        function fmtSci(v) {
+            if (!isFinite(v)) return 'n/a';
+            if (v === 0) return '0';
+            if (Math.abs(v) < 1e-4) return v.toExponential(2);
+            return v.toFixed(6);
+        }
+
+        function fmtAxis(v, span) {
+            if (Math.abs(v) < span * 1e-9) return '0';
+            const a = Math.abs(v);
+            if (a >= 10000 || (a > 0 && a < 0.01)) return v.toExponential(1);
+            if (a >= 100) return v.toFixed(0);
+            if (a >= 10) return v.toFixed(1);
+            return v.toFixed(2);
+        }
+
+        function drawLegend(ctx, items, x, y) {
+            ctx.font = '11px ' + getCssVar('--font-family');
+            let maxW = 0;
+            items.forEach(it => { maxW = Math.max(maxW, ctx.measureText(it.label).width); });
+            const bw = maxW + 34, bh = items.length * 16 + 8;
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.fillRect(x, y, bw, bh);
+            ctx.strokeStyle = getCssVar('--ln');
+            ctx.lineWidth = 1;
+            ctx.setLineDash([]);
+            ctx.strokeRect(x, y, bw, bh);
+            items.forEach((it, j) => {
+                const yy = y + 13 + j * 16;
+                ctx.strokeStyle = it.color;
+                ctx.lineWidth = 2.4;
+                ctx.setLineDash(it.dash ? [5, 3] : []);
+                ctx.beginPath();
+                ctx.moveTo(x + 6, yy - 3);
+                ctx.lineTo(x + 24, yy - 3);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = getCssVar('--fg');
+                ctx.textAlign = 'left';
+                ctx.fillText(it.label, x + 29, yy);
+            });
+        }
+
+        /* ================= seeded PRNG & Gaussian ================= */
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function () {
+                let t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function randNorm(rng) {
+            let u = 0, v = 0;
+            while (u === 0) u = rng();
+            while (v === 0) v = rng();
+            return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        }
+
+        /* ================= preset datasets ================= */
+        function getPreset(name) {
+            if (name === 'study') {
+                return {
+                    xName: 'Study hours', yName: 'Exam score',
+                    pts: [
+                        [1.5, 48], [2.0, 54], [2.5, 52], [3.0, 61], [3.5, 65], [4.0, 62],
+                        [4.5, 71], [5.0, 74], [5.5, 70], [6.0, 79], [6.5, 83], [7.0, 81],
+                        [7.5, 87], [8.0, 91], [8.5, 89], [9.0, 95]
+                    ]
+                };
+            }
+            if (name === 'galton') {
+                return {
+                    xName: 'Mid-parent height (cm)', yName: 'Adult child height (cm)',
+                    pts: [
+                        [158, 163], [160, 165], [162, 166], [163, 169], [164, 165], [166, 170],
+                        [167, 168], [168, 172], [169, 171], [170, 170], [171, 174], [172, 172],
+                        [173, 175], [174, 172], [175, 177], [176, 174], [177, 176], [178, 175],
+                        [179, 178], [180, 177], [182, 179], [183, 178], [185, 181], [187, 180]
+                    ]
+                };
+            }
+            if (name === 'latency') {
+                return {
+                    xName: 'Throughput (req/s)', yName: 'Free headroom (%)',
+                    pts: [
+                        [100, 92], [150, 86], [200, 84], [250, 76], [300, 74], [350, 68],
+                        [400, 61], [450, 58], [500, 50], [550, 47], [600, 41], [650, 35],
+                        [700, 32], [750, 24], [800, 19]
+                    ]
+                };
+            }
+            if (name === 'anscombe1') {
+                return {
+                    xName: 'X', yName: 'Y',
+                    pts: [
+                        [10, 8.04], [8, 6.95], [13, 7.58], [9, 8.81], [11, 8.33], [14, 9.96],
+                        [6, 7.24], [4, 4.26], [12, 10.84], [7, 4.82], [5, 5.68]
+                    ]
+                };
+            }
+            if (name === 'anscombe2') {
+                return {
+                    xName: 'X', yName: 'Y',
+                    pts: [
+                        [10, 9.14], [8, 8.14], [13, 8.74], [9, 8.77], [11, 9.26], [14, 8.10],
+                        [6, 6.13], [4, 3.10], [12, 9.13], [7, 7.26], [5, 4.74]
+                    ]
+                };
+            }
+            if (name === 'parabola') {
+                const pts = [];
+                for (let x = -3; x <= 3; x += 0.5) pts.push([x, x * x]);
+                return { xName: 'X', yName: 'Y = X\u00b2', pts };
+            }
+            if (name === 'indep') {
+                const rng = mulberry32(2026);
+                const pts = [];
+                for (let i = 0; i < 30; i++) {
+                    pts.push([+(5 + 2 * randNorm(rng)).toFixed(2), +(5 + 2 * randNorm(rng)).toFixed(2)]);
+                }
+                return { xName: 'X ~ N(5, 4)', yName: 'Y ~ N(5, 4)', pts };
+            }
+            return null;
+        }
+
+        /* ================= state ================= */
+        let currentPts = [];
+        let xLabel = 'X';
+        let yLabel = 'Y';
+        let scatterPlotBounds = null;
+        let lastStats = null;
+
+        /* ================= regression math ================= */
+        function computeStats(pts) {
+            const n = pts.length;
+            if (n < 2) return { valid: false, reason: 'Need at least 2 points.' };
+            let sx = 0, sy = 0;
+            for (const [x, y] of pts) { sx += x; sy += y; }
+            const mx = sx / n, my = sy / n;
+            let Sxx = 0, Syy = 0, Sxy = 0;
+            for (const [x, y] of pts) {
+                const dx = x - mx, dy = y - my;
+                Sxx += dx * dx;
+                Syy += dy * dy;
+                Sxy += dx * dy;
+            }
+            if (Sxx <= 1e-14 || Syy <= 1e-14) {
+                return {
+                    valid: false,
+                    reason: Sxx <= 1e-14 ? 'All X values are identical (Sxx = 0): slope of Y on X is undefined.' : 'All Y values are identical (Syy = 0): slope of X on Y is undefined.'
+                };
+            }
+            const varX = Sxx / (n - 1), varY = Syy / (n - 1), cov = Sxy / (n - 1);
+            const sdX = Math.sqrt(varX), sdY = Math.sqrt(varY);
+            const r = Sxy / Math.sqrt(Sxx * Syy);
+
+            // Line 1: Y = a1 + b1 * X
+            const b1 = Sxy / Sxx;
+            const a1 = my - b1 * mx;
+
+            // Line 2: X = a2 + b2 * Y
+            const b2 = Sxy / Syy;
+            const a2 = mx - b2 * my;
+
+            // Verify SSE and R^2
+            let sseY = 0, sseX = 0;
+            for (const [x, y] of pts) {
+                const ry = y - (a1 + b1 * x);
+                const rx = x - (a2 + b2 * y);
+                sseY += ry * ry;
+                sseX += rx * rx;
+            }
+            const ssrY = Syy - sseY;
+            const R2 = 1 - sseY / Syy;
+
+            // Geometric mean of slopes with common sign
+            const prod = b1 * b2;
+            const absGeo = Math.sqrt(Math.max(0, prod));
+            const sign = Math.abs(Sxy) < 1e-14 ? 0 : (Sxy > 0 ? 1 : -1);
+            const rFromSlopes = sign * absGeo;
+            const diff = Math.abs(r - rFromSlopes);
+
+            return {
+                valid: true, n, mx, my, Sxx, Syy, Sxy, varX, varY, cov, sdX, sdY, r,
+                b1, a1, b2, a2, sseY, ssrY, sseX, R2, prod, absGeo, rFromSlopes, diff
+            };
+        }
+
+        /* ================= dataset loading ================= */
+        function ptsToText(pts) {
+            return pts.map(([x, y]) => `${x}, ${y}`).join('\n');
+        }
+
+        function parseCustomText() {
+            const raw = $('customText').value.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+            const hasHdr = $('hasHeader').checked;
+            let xn = 'X', yn = 'Y', start = 0;
+            if (hasHdr && raw.length > 0) {
+                const cols = raw[0].split(/[,;\t]+/).map(s => s.trim());
+                if (cols.length >= 2) { xn = cols[0] || 'X'; yn = cols[1] || 'Y'; }
+                start = 1;
+            }
+            const pts = [];
+            for (let i = start; i < raw.length; i++) {
+                const parts = raw[i].trim().split(/[,;\t\s]+/);
+                if (parts.length < 2) continue;
+                const x = parseFloat(parts[0]);
+                const y = parseFloat(parts[1]);
+                if (isFinite(x) && isFinite(y)) pts.push([x, y]);
+            }
+            return { xName: xn, yName: yn, pts };
+        }
+
+        function loadPreset() {
+            const key = $('dataSel').value;
+            $('customBox').style.display = key === 'custom' ? 'block' : 'none';
+            if (key === 'custom') {
+                const parsed = parseCustomText();
+                if (parsed.pts.length >= 2) {
+                    currentPts = parsed.pts;
+                    xLabel = parsed.xName;
+                    yLabel = parsed.yName;
+                }
+            } else {
+                const pre = getPreset(key);
+                currentPts = pre.pts.map(p => [p[0], p[1]]);
+                xLabel = pre.xName;
+                yLabel = pre.yName;
+                $('customText').value = ptsToText(currentPts);
+                $('hasHeader').checked = false;
+            }
+            updateAllRegression();
+        }
+
+        /* ================= clip line to plot rectangle ================= */
+        function clipLineYofX(a, b, xMin, xMax, yMin, yMax) {
+            const candidates = [];
+            const yAtMin = a + b * xMin;
+            const yAtMax = a + b * xMax;
+            if (yAtMin >= yMin && yAtMin <= yMax) candidates.push([xMin, yAtMin]);
+            if (yAtMax >= yMin && yAtMax <= yMax) candidates.push([xMax, yAtMax]);
+            if (Math.abs(b) > 1e-12) {
+                const xAtMin = (yMin - a) / b;
+                const xAtMax = (yMax - a) / b;
+                if (xAtMin > xMin && xAtMin < xMax) candidates.push([xAtMin, yMin]);
+                if (xAtMax > xMin && xAtMax < xMax) candidates.push([xAtMax, yMax]);
+            }
+            if (candidates.length < 2) return null;
+            return [candidates[0], candidates[candidates.length - 1]];
+        }
+
+        function clipLineXofY(a, b, xMin, xMax, yMin, yMax) {
+            const candidates = [];
+            const xAtMin = a + b * yMin;
+            const xAtMax = a + b * yMax;
+            if (xAtMin >= xMin && xAtMin <= xMax) candidates.push([xAtMin, yMin]);
+            if (xAtMax >= xMin && xAtMax <= xMax) candidates.push([xAtMax, yMax]);
+            if (Math.abs(b) > 1e-12) {
+                const yAtMin = (xMin - a) / b;
+                const yAtMax = (xMax - a) / b;
+                if (yAtMin > yMin && yAtMin < yMax) candidates.push([xMin, yAtMin]);
+                if (yAtMax > yMin && yAtMax < yMax) candidates.push([xMax, yAtMax]);
+            }
+            if (candidates.length < 2) return null;
+            return [candidates[0], candidates[candidates.length - 1]];
+        }
+
+        /* ================= render scatter & both regression lines ================= */
+        function renderScatter() {
+            const st = setupCanvas('canvasScatter');
+            if (!st) return;
+            const { ctx, w, h } = st;
+            const pad = { l: 54, r: 18, t: 22, b: 40 };
+            const pw = w - pad.l - pad.r;
+            const ph = h - pad.t - pad.b;
+
+            if (currentPts.length === 0) {
+                scatterPlotBounds = { pad, pw, ph, xMin: -5, xMax: 5, yMin: -5, yMax: 5 };
+                ctx.fillStyle = getCssVar('--mut');
+                ctx.textAlign = 'center';
+                ctx.fillText('Click inside the plot to add points (x, y)', pad.l + pw / 2, pad.t + ph / 2);
+                return;
+            }
+
+            let xs = currentPts.map(p => p[0]);
+            let ys = currentPts.map(p => p[1]);
+            let xMin = Math.min(...xs), xMax = Math.max(...xs);
+            let yMin = Math.min(...ys), yMax = Math.max(...ys);
+            const xSpan = xMax - xMin || 4;
+            const ySpan = yMax - yMin || 4;
+            xMin -= 0.14 * xSpan; xMax += 0.14 * xSpan;
+            yMin -= 0.14 * ySpan; yMax += 0.14 * ySpan;
+
+            scatterPlotBounds = { pad, pw, ph, xMin, xMax, yMin, yMax };
+            const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+            const toY = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+            // Grid
+            ctx.strokeStyle = getCssVar('--ln');
+            ctx.lineWidth = 0.7;
+            ctx.font = '10.5px ' + getCssVar('--font-mono');
+            for (let g = 0; g <= 4; g++) {
+                const gx = pad.l + (pw * g) / 4;
+                const gy = pad.t + (ph * g) / 4;
+                ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+                ctx.fillStyle = getCssVar('--mut');
+                ctx.textAlign = 'center';
+                ctx.fillText(fmtAxis(xMin + (xMax - xMin) * (g / 4), xMax - xMin), gx, pad.t + ph + 15);
+                ctx.textAlign = 'right';
+                ctx.fillText(fmtAxis(yMax - (yMax - yMin) * (g / 4), yMax - yMin), pad.l - 6, gy + 4);
+            }
+
+            // Axis labels
+            ctx.fillStyle = getCssVar('--fg');
+            ctx.font = '600 11px ' + getCssVar('--font-family');
+            ctx.textAlign = 'center';
+            ctx.fillText(xLabel, pad.l + pw / 2, h - 6);
+            ctx.save();
+            ctx.translate(14, pad.t + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(yLabel, 0, 0);
+            ctx.restore();
+
+            const S = lastStats;
+            if (S && S.valid) {
+                // Vertical residuals
+                if ($('chkVert').checked) {
+                    ctx.strokeStyle = 'rgba(61, 90, 254, 0.38)';
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([3, 3]);
+                    for (const [x, y] of currentPts) {
+                        const yh = S.a1 + S.b1 * x;
+                        ctx.beginPath();
+                        ctx.moveTo(toX(x), toY(y));
+                        ctx.lineTo(toX(x), toY(yh));
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+
+                // Horizontal residuals
+                if ($('chkHoriz').checked) {
+                    ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([3, 3]);
+                    for (const [x, y] of currentPts) {
+                        const xh = S.a2 + S.b2 * y;
+                        ctx.beginPath();
+                        ctx.moveTo(toX(x), toY(y));
+                        ctx.lineTo(toX(xh), toY(y));
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+
+                // Line 1: Y on X (blue)
+                const seg1 = clipLineYofX(S.a1, S.b1, xMin, xMax, yMin, yMax);
+                if (seg1) {
+                    ctx.strokeStyle = '#3d5afe';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(toX(seg1[0][0]), toY(seg1[0][1]));
+                    ctx.lineTo(toX(seg1[1][0]), toY(seg1[1][1]));
+                    ctx.stroke();
+                }
+
+                // Line 2: X on Y (orange)
+                const seg2 = clipLineXofY(S.a2, S.b2, xMin, xMax, yMin, yMax);
+                if (seg2) {
+                    ctx.strokeStyle = '#f97316';
+                    ctx.lineWidth = 2.6;
+                    ctx.setLineDash([7, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(toX(seg2[0][0]), toY(seg2[0][1]));
+                    ctx.lineTo(toX(seg2[1][0]), toY(seg2[1][1]));
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Centroid
+                if ($('chkMean').checked) {
+                    const cx = toX(S.mx), cy = toY(S.my);
+                    ctx.fillStyle = '#10b981';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            // Points
+            for (const [x, y] of currentPts) {
+                ctx.fillStyle = '#1b2030';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(toX(x), toY(y), 4.5, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Legend
+            if (S && S.valid) {
+                drawLegend(ctx, [
+                    { color: '#3d5afe', label: 'Y on X (min vertical)' },
+                    { color: '#f97316', label: 'X on Y (min horizontal)', dash: true }
+                ], pad.l + 8, pad.t + 6);
+            }
+        }
+
+        /* ================= render SSE(b) quadratic loss curve ================= */
+        function renderLoss() {
+            const st = setupCanvas('canvasLoss');
+            if (!st) return;
+            const { ctx, w, h } = st;
+            const S = lastStats;
+            const pad = { l: 60, r: 18, t: 22, b: 40 };
+            const pw = w - pad.l - pad.r;
+            const ph = h - pad.t - pad.b;
+
+            if (!S || !S.valid) {
+                ctx.fillStyle = getCssVar('--mut');
+                ctx.textAlign = 'center';
+                ctx.fillText('Need at least 2 distinct points for OLS loss curve.', w / 2, h / 2);
+                return;
+            }
+
+            // Evaluate SSE(b) = Syy - 2*b*Sxy + b^2*Sxx over symmetric range around b1
+            const spanB = Math.max(Math.abs(S.b1) * 1.4, S.sdY / S.sdX * 1.1, 0.5);
+            const bMin = S.b1 - spanB, bMax = S.b1 + spanB;
+            const sseFn = b => S.Syy - 2 * b * S.Sxy + b * b * S.Sxx;
+
+            const samples = [];
+            let maxLoss = Math.max(S.Syy, sseFn(bMin), sseFn(bMax));
+            for (let i = 0; i <= 120; i++) {
+                const b = bMin + (bMax - bMin) * (i / 120);
+                samples.push([b, sseFn(b)]);
+            }
+            const yMin = 0, yMax = maxLoss * 1.1;
+
+            const toX = b => pad.l + ((b - bMin) / (bMax - bMin)) * pw;
+            const toY = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+            // Grid
+            ctx.strokeStyle = getCssVar('--ln');
+            ctx.lineWidth = 0.7;
+            ctx.font = '10.5px ' + getCssVar('--font-mono');
+            for (let g = 0; g <= 4; g++) {
+                const gx = pad.l + (pw * g) / 4;
+                const gy = pad.t + (ph * g) / 4;
+                ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+                ctx.fillStyle = getCssVar('--mut');
+                ctx.textAlign = 'center';
+                ctx.fillText(fmtAxis(bMin + (bMax - bMin) * (g / 4), bMax - bMin), gx, pad.t + ph + 15);
+                ctx.textAlign = 'right';
+                ctx.fillText(fmtAxis(yMax * (1 - g / 4), yMax), pad.l - 6, gy + 4);
+            }
+
+            // SST baseline (b = 0)
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pad.l, toY(S.Syy));
+            ctx.lineTo(pad.l + pw, toY(S.Syy));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Quadratic SSE curve
+            ctx.strokeStyle = '#7c4dff';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            samples.forEach(([b, v], idx) => {
+                if (idx === 0) ctx.moveTo(toX(b), toY(v));
+                else ctx.lineTo(toX(b), toY(v));
+            });
+            ctx.stroke();
+
+            // Minimum point (b1, sseY)
+            const mx = toX(S.b1), my = toY(S.sseY);
+            ctx.strokeStyle = '#3d5afe';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(mx, my);
+            ctx.lineTo(mx, pad.t + ph);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#3d5afe';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(mx, my, 5.5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = getCssVar('--fg');
+            ctx.font = '600 11px ' + getCssVar('--font-family');
+            ctx.textAlign = 'center';
+            ctx.fillText('Candidate slope b', pad.l + pw / 2, h - 6);
+            ctx.save();
+            ctx.translate(14, pad.t + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('SSE(b)', 0, 0);
+            ctx.restore();
+
+            drawLegend(ctx, [
+                { color: '#7c4dff', label: 'SSE(b) parabola' },
+                { color: '#94a3b8', label: 'SST (b = 0 baseline)', dash: true }
+            ], pad.l + 8, pad.t + 6);
+        }
+
+        /* ================= render readouts and verification ================= */
+        function renderReadouts() {
+            const S = lastStats;
+            if (!S || !S.valid) {
+                $('regResults').innerHTML = `<div class="pitfall"><b>Note:</b> ${S ? S.reason : 'Not enough points.'}</div>`;
+                $('liveConc').innerHTML = 'Add at least 2 non-collinear/distinct points to inspect correlation and regression lines.';
+                return;
+            }
+
+            const sign1 = S.b1 >= 0 ? '+' : '\u2212';
+            const sign2 = S.b2 >= 0 ? '+' : '\u2212';
+            const eq1 = `y&#770; = ${fmtNum(S.a1)} ${sign1} ${fmtNum(Math.abs(S.b1))} &middot; x`;
+            const eq2 = `x&#770; = ${fmtNum(S.a2)} ${sign2} ${fmtNum(Math.abs(S.b2))} &middot; y`;
+            const strength = Math.abs(S.r) >= 0.8 ? 'strong linear association' :
+                (Math.abs(S.r) >= 0.4 ? 'moderate linear association' :
+                    (Math.abs(S.r) >= 0.1 ? 'weak linear association' : 'virtually zero linear correlation'));
+
+            $('regResults').innerHTML = `
+                <div class="stat-pills">
+                    <div class="stat-pill">
+                        <span class="stat-pill-label">Sample size n</span>
+                        <span class="stat-pill-val">${S.n}</span>
+                        <span class="stat-pill-sub">x&#772; = ${fmtNum(S.mx, 2)}, y&#772; = ${fmtNum(S.my, 2)}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-pill-label">Pearson r</span>
+                        <span class="stat-pill-val">${fmtNum(S.r, 4)}</span>
+                        <span class="stat-pill-sub">R&sup2; = r&sup2; = ${fmtNum(S.R2, 4)} (${(S.R2 * 100).toFixed(1)}%)</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-pill-label">Slope b<sub>1</sub> (Y on X)</span>
+                        <span class="stat-pill-val">${fmtNum(S.b1, 4)}</span>
+                        <span class="stat-pill-sub">Intercept a<sub>1</sub> = ${fmtNum(S.a1, 3)}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-pill-label">Slope b<sub>2</sub> (X on Y)</span>
+                        <span class="stat-pill-val">${fmtNum(S.b2, 4)}</span>
+                        <span class="stat-pill-sub">Intercept a<sub>2</sub> = ${fmtNum(S.a2, 3)}</span>
+                    </div>
+                </div>
+
+                <div class="verify-box">
+                    <div class="v-title">Verification: r equals the geometric mean of the two regression coefficients</div>
+                    <span class="formula" style="margin-bottom:6px;">
+                        Line 1 (Y on X): ${eq1} &nbsp;(SSE<sub>Y</sub> = ${fmtNum(S.sseY, 3)}, SST = ${fmtNum(S.Syy, 3)})<br>
+                        Line 2 (X on Y): ${eq2} &nbsp;(SSE<sub>X</sub> = ${fmtNum(S.sseX, 3)})<br>
+                        Product b<sub>1</sub> &middot; b<sub>2</sub> = (${fmtNum(S.b1, 6)}) &times; (${fmtNum(S.b2, 6)}) = <b>${fmtNum(S.prod, 8)}</b> &nbsp;vs&nbsp; r&sup2; = <b>${fmtNum(S.r * S.r, 8)}</b><br>
+                        Geometric mean sgn(b<sub>1</sub>)&radic;(b<sub>1</sub> &middot; b<sub>2</sub>) = <b>${fmtNum(S.rFromSlopes, 8)}</b> &nbsp;vs&nbsp; Pearson r = <b>${fmtNum(S.r, 8)}</b> &nbsp;(absolute gap = <span class="good-num">${fmtSci(S.diff)}</span>)
+                    </span>
+                    <p class="mut" style="margin:0;">Notice: S<sub>xx</sub> = ${fmtNum(S.Sxx, 3)}, S<sub>yy</sub> = ${fmtNum(S.Syy, 3)}, S<sub>xy</sub> = ${fmtNum(S.Sxy, 3)}, Cov(X, Y) = ${fmtNum(S.cov, 4)}.</p>
+                </div>
+            `;
+
+            $('liveConc').innerHTML = `<b>Current dataset</b> (${xLabel} vs ${yLabel}, n = ${S.n}): Pearson <i>r</i> = <b>${fmtNum(S.r, 4)}</b> (${strength}), explaining <b>${(S.R2 * 100).toFixed(1)}%</b> of the variance in ${yLabel}. Both regression slopes satisfy b<sub>1</sub>b<sub>2</sub> = ${fmtNum(S.prod, 6)} = r&sup2; and sgn(b<sub>1</sub>)&radic;(b<sub>1</sub>b<sub>2</sub>) = <b>${fmtNum(S.rFromSlopes, 6)}</b>, matching <i>r</i> within floating-point precision (${fmtSci(S.diff)}).`;
+        }
+
+        function updateAllRegression() {
+            lastStats = computeStats(currentPts);
+            renderScatter();
+            renderLoss();
+            renderReadouts();
+        }
+
+        /* ================= Section 5 Monte Carlo Simulation ================= */
+        let simSamples = [];
+        let lastRunPts = [];
+
+        function drawPair(type, rng) {
+            if (type === 'indep') {
+                return [randNorm(rng), randNorm(rng)];
+            }
+            if (type === 'parabola') {
+                const x = (rng() * 4) - 2; // Uniform(-2, 2)
+                return [x, x * x];
+            }
+            if (type === 'circle') {
+                const th = rng() * 2 * Math.PI;
+                return [Math.cos(th), Math.sin(th)];
+            }
+            // bivariate normal rho = 0.70
+            const rho = 0.70;
+            const z1 = randNorm(rng), z2 = randNorm(rng);
+            return [z1, rho * z1 + Math.sqrt(1 - rho * rho) * z2];
+        }
+
+        function samplePearson(pts) {
+            const n = pts.length;
+            let sx = 0, sy = 0;
+            for (const [x, y] of pts) { sx += x; sy += y; }
+            const mx = sx / n, my = sy / n;
+            let sxx = 0, syy = 0, sxy = 0;
+            for (const [x, y] of pts) {
+                const dx = x - mx, dy = y - my;
+                sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+            }
+            return (sxx > 0 && syy > 0) ? sxy / Math.sqrt(sxx * syy) : 0;
+        }
+
+        function runIndependenceSim() {
+            const type = $('simDist').value;
+            const n = +$('simNSlider').value;
+            const M = 1000;
+            const rng = mulberry32(1337 + n * 17 + type.length * 31);
+            simSamples = [];
+            lastRunPts = [];
+            for (let m = 0; m < M; m++) {
+                const pts = [];
+                for (let i = 0; i < n; i++) pts.push(drawPair(type, rng));
+                if (m === 0) lastRunPts = pts;
+                simSamples.push(samplePearson(pts));
+            }
+            renderIndependenceSim();
+        }
+
+        function renderIndependenceSim() {
+            const type = $('simDist').value;
+            // Left: single sample scatter
+            const st1 = setupCanvas('canvasSimScatter');
+            if (st1 && lastRunPts.length > 0) {
+                const { ctx, w, h } = st1;
+                const pad = { l: 42, r: 14, t: 18, b: 32 };
+                const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+                let xs = lastRunPts.map(p => p[0]), ys = lastRunPts.map(p => p[1]);
+                let xMin = Math.min(...xs), xMax = Math.max(...xs);
+                let yMin = Math.min(...ys), yMax = Math.max(...ys);
+                const xSp = xMax - xMin || 2, ySp = yMax - yMin || 2;
+                xMin -= 0.1 * xSp; xMax += 0.1 * xSp; yMin -= 0.1 * ySp; yMax += 0.1 * ySp;
+                const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+                const toY = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+                ctx.strokeStyle = getCssVar('--ln'); ctx.lineWidth = 0.7;
+                ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+                const stRun = computeStats(lastRunPts);
+                if (stRun.valid) {
+                    const s1 = clipLineYofX(stRun.a1, stRun.b1, xMin, xMax, yMin, yMax);
+                    if (s1) {
+                        ctx.strokeStyle = '#3d5afe'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(toX(s1[0][0]), toY(s1[0][1])); ctx.lineTo(toX(s1[1][0]), toY(s1[1][1])); ctx.stroke();
+                    }
+                }
+                for (const [x, y] of lastRunPts) {
+                    ctx.fillStyle = type === 'indep' ? '#10b981' : (type === 'bvn' ? '#3d5afe' : '#f43f5e');
+                    ctx.globalAlpha = 0.75;
+                    ctx.beginPath(); ctx.arc(toX(x), toY(y), 3.3, 0, 2 * Math.PI); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = getCssVar('--fg'); ctx.font = '600 11px ' + getCssVar('--font-mono');
+                ctx.textAlign = 'left';
+                ctx.fillText(`sample r = ${simSamples[0].toFixed(3)}`, pad.l + 8, pad.t + 16);
+            }
+
+            // Right: histogram of r over 1000 runs
+            const st2 = setupCanvas('canvasSimHist');
+            if (st2 && simSamples.length > 0) {
+                const { ctx, w, h } = st2;
+                const pad = { l: 42, r: 14, t: 18, b: 32 };
+                const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+                const bins = 28;
+                const counts = new Array(bins).fill(0);
+                for (const r of simSamples) {
+                    const idx = Math.min(bins - 1, Math.max(0, Math.floor(((r + 1) / 2) * bins)));
+                    counts[idx]++;
+                }
+                const maxC = Math.max(...counts, 1);
+
+                // Grid and x labels [-1, 0, 1]
+                ctx.strokeStyle = getCssVar('--ln'); ctx.lineWidth = 0.7;
+                ctx.strokeRect(pad.l, pad.t, pw, ph);
+                ctx.font = '10.5px ' + getCssVar('--font-mono');
+                [-1, -0.5, 0, 0.5, 1].forEach(val => {
+                    const x = pad.l + ((val + 1) / 2) * pw;
+                    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+                    ctx.fillStyle = getCssVar('--mut'); ctx.textAlign = 'center';
+                    ctx.fillText(val.toFixed(1), x, pad.t + ph + 15);
+                });
+
+                const bw = pw / bins;
+                counts.forEach((c, i) => {
+                    const bh = (c / maxC) * (ph - 8);
+                    ctx.fillStyle = type === 'indep' ? 'rgba(16, 185, 129, 0.75)' :
+                        (type === 'bvn' ? 'rgba(61, 90, 254, 0.75)' : 'rgba(244, 63, 94, 0.75)');
+                    ctx.fillRect(pad.l + i * bw + 0.5, pad.t + ph - bh, Math.max(1, bw - 1), bh);
+                });
+
+                // Mean marker
+                const meanR = simSamples.reduce((a, b) => a + b, 0) / simSamples.length;
+                const sdR = Math.sqrt(simSamples.reduce((a, b) => a + (b - meanR) ** 2, 0) / simSamples.length);
+                const mx = pad.l + ((meanR + 1) / 2) * pw;
+                ctx.strokeStyle = '#1b2030'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+                ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+                ctx.setLineDash([]);
+
+                const statusText = type === 'indep' ? 'Independent & Uncorrelated (&rho; = 0)' :
+                    (type === 'bvn' ? 'Dependent & Correlated (&rho; = 0.70)' : 'Dependent & UNCORRELATED (&rho; = 0!)');
+                $('simReadout').innerHTML = `<b>${statusText}</b> &mdash; Across 1,000 samples of size n = ${$('simNSlider').value}: mean sample r = <b>${meanR.toFixed(4)}</b>, SD(r) = <b>${sdR.toFixed(4)}</b>. ` +
+                    ((type === 'parabola' || type === 'circle') ? 'Notice that r still centers at 0 even though Y is tightly constrained by X!' : '');
+            }
+        }
+
+        /* ================= events ================= */
+        $('dataSel').addEventListener('change', loadPreset);
+        $('btnReset').addEventListener('click', loadPreset);
+        $('btnUndo').addEventListener('click', () => {
+            if (currentPts.length > 0) {
+                currentPts.pop();
+                $('customText').value = ptsToText(currentPts);
+                updateAllRegression();
+            }
+        });
+        $('btnClear').addEventListener('click', () => {
+            currentPts = [];
+            $('dataSel').value = 'custom';
+            $('customBox').style.display = 'block';
+            $('customText').value = '';
+            updateAllRegression();
+        });
+        $('btnApply').addEventListener('click', () => {
+            const parsed = parseCustomText();
+            currentPts = parsed.pts;
+            xLabel = parsed.xName;
+            yLabel = parsed.yName;
+            updateAllRegression();
+        });
+        ['chkVert', 'chkHoriz', 'chkMean'].forEach(id => $(id).addEventListener('change', renderScatter));
+
+        $('canvasScatter').addEventListener('click', function (ev) {
+            if (!scatterPlotBounds) return;
+            const rect = this.getBoundingClientRect();
+            const px = ev.clientX - rect.left;
+            const py = ev.clientY - rect.top;
+            const { pad, pw, ph, xMin, xMax, yMin, yMax } = scatterPlotBounds;
+            if (px < pad.l || px > pad.l + pw || py < pad.t || py > pad.t + ph) return;
+            const x = +(xMin + ((px - pad.l) / pw) * (xMax - xMin)).toFixed(2);
+            const y = +(yMax - ((py - pad.t) / ph) * (yMax - yMin)).toFixed(2);
+            currentPts.push([x, y]);
+            $('customText').value = ptsToText(currentPts);
+            updateAllRegression();
+        });
+
+        $('simDist').addEventListener('change', runIndependenceSim);
+        $('simNSlider').addEventListener('input', () => { $('simNDisp').textContent = $('simNSlider').value; });
+        $('simNSlider').addEventListener('change', runIndependenceSim);
+        $('btnSim').addEventListener('click', runIndependenceSim);
+
+        window.addEventListener('resize', () => {
+            renderScatter();
+            renderLoss();
+            renderIndependenceSim();
+        });
+
+        /* ================= init ================= */
+        loadPreset();
+        runIndependenceSim();
+    </script>
+
+</body>
+
+</html>
